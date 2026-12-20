@@ -1,0 +1,236 @@
+@import 'tailwindcss';
+
+@theme {
+    --color-teal: #063e45;
+    --color-mint: #b9e5d4;
+    --color-error: #a3241c;
+    /* Brand type is Arial. Arimo has the same metrics and only loads where Arial is missing, such as Android. */
+    --font-sans: Arial, 'Arimo Variable', Helvetica, sans-serif;
+}
+
+@layer base {
+    html { background: var(--color-teal); scroll-padding-top: 8rem; }
+    body { color: var(--color-teal); line-height: 1.5; overflow-x: clip; }
+    button, a, label { -webkit-tap-highlight-color: transparent; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+    ::selection { background: var(--color-mint); color: var(--color-teal); }
+    h1, h2, h3 { text-wrap: balance; }
+}
+
+@layer components {
+    .wrap { width: 100%; max-width: 92rem; margin-inline: auto; padding-inline: clamp(1.25rem, 4vw, 4rem); }
+
+    .hero-title, .display-1, .display-2, .display-3 { font-weight: 700; }
+    .hero-title { font-size: clamp(3.2rem, 14.2vw, 15rem); line-height: 0.86; letter-spacing: -0.06em; margin-left: -0.04em; }
+    .display-1 { font-size: clamp(3.4rem, 10vw, 9.5rem); line-height: 0.92; letter-spacing: -0.055em; margin-left: -0.03em; }
+    .display-2 { font-size: clamp(2.5rem, 5.6vw, 5.25rem); line-height: 0.98; letter-spacing: -0.045em; }
+    .display-3 { font-size: clamp(1.9rem, 3.2vw, 2.9rem); line-height: 1.05; letter-spacing: -0.035em; }
+
+    .link { text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 0.3em; text-decoration-thickness: 2px; transition: text-decoration-color 0.2s; }
+    .link:hover, main .link { text-decoration-color: currentColor; }
+
+    .btn { position: relative; display: inline-block; overflow: hidden; isolation: isolate; border-radius: 99rem; padding: 1.05rem 2rem; font-size: 1.125rem; font-weight: 700; line-height: 1.2; }
+    .btn-small { padding: 0.65rem 1.2rem; font-size: 1rem; }
+    /* Water fills the button from below. */
+    .btn::before { content: ''; position: absolute; z-index: -1; inset: -60% -10% -10%; border-radius: 45% 55% 0 0; transform: translateY(102%); transition: transform 0.5s cubic-bezier(0.3, 0.8, 0.3, 1), border-radius 0.5s; }
+    .btn:hover::before { transform: none; border-radius: 0; }
+    .btn:disabled { opacity: 0.6; cursor: progress; }
+    .btn-teal { background: var(--color-teal); color: #fff; transition: color 0.3s; }
+    .btn-teal::before { background: var(--color-mint); }
+    .btn-teal:hover { color: var(--color-teal); }
+    .btn-mint { background: var(--color-mint); color: var(--color-teal); }
+    .btn-mint::before { background: #fff; }
+    .bg-mint .btn-teal::before { background: #fff; }
+    .btn:focus-visible { outline-color: var(--color-teal); box-shadow: 0 0 0 4px #fff; }
+
+    .skip-link { position: fixed; z-index: 60; top: 1rem; left: 1rem; padding: 0.75rem 1.25rem; background: #fff; transform: translateY(-200%); }
+    .skip-link:focus { transform: none; }
+
+    .site-header { position: fixed; z-index: 40; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 1.5rem clamp(1.25rem, 4vw, 4rem); transition: transform 0.45s cubic-bezier(0.3, 0.8, 0.3, 1), background-color 0.3s; }
+    .site-header.is-hidden { transform: translateY(-110%); }
+    /* Keyboard focus only: a mouse click also leaves focus behind, which would pin the header open. */
+    .site-header.is-hidden:has(:focus-visible) { transform: none; background: #fff; color: var(--color-teal) !important; }
+    .site-header.is-bar { background: #fff; padding-block: 0.8rem; }
+
+    /* Page transition */
+    .tide { position: fixed; inset: 0; z-index: 50; overflow: hidden; }
+    .tide-layer { position: absolute; inset: 0; display: flex; flex-direction: column; }
+    .tide-layer > div { flex: 1; min-height: 100%; background: currentColor; }
+    .tide-layer svg { position: absolute; left: 0; width: 100%; height: 14vh; }
+    .tide-layer svg:first-child { bottom: calc(100% - 1px); }
+    .tide-layer svg:last-child { top: calc(100% - 1px); }
+    .tide-mark { position: absolute; inset: 0; margin: auto; width: 9rem; opacity: 0; }
+    .tide-spark, .big-spark { transform-box: fill-box; transform-origin: center; }
+
+    .hero { position: relative; overflow: hidden; touch-action: pan-y; user-select: none; }
+
+    /* Wash cycle, pinned while scrolling */
+    .cycle { height: 560vh; }
+    .cycle-pin { position: sticky; top: 0; height: 100vh; height: 100svh; display: grid; align-items: center; overflow: hidden; }
+    .cycle-drum { width: 100%; min-height: 0; }
+    .cycle-steps { display: flex; flex-wrap: wrap; gap: 0.4rem 1.6rem; font-size: 1.125rem; font-weight: 700; }
+    .step:not(:first-child) { opacity: 0.35; }
+    .cycle-stages { display: grid; margin-top: 2rem; }
+    .stage { grid-area: 1 / 1; }
+    .shirt { transform-box: view-box; transform-origin: 300px 300px; }
+    .sleeve-left { transform-box: fill-box; transform-origin: right center; }
+    .sleeve-right { transform-box: fill-box; transform-origin: left center; }
+    .hem { transform-box: fill-box; transform-origin: center top; }
+    .band { transform-box: fill-box; transform-origin: left center; }
+    .mark { transform-box: fill-box; transform-origin: center; }
+    .plate, .bubble { opacity: 0; }
+
+    /* Service picker: names beside one large cloth that changes with them */
+    .picker { display: grid; gap: 2rem; margin-top: 3rem; }
+    .picker-cloth { position: relative; overflow: hidden; height: 42svh; min-height: 17rem; touch-action: pan-y; }
+    .picker-names { display: flex; flex-direction: column; align-items: flex-start; }
+    .picker-names button { padding-block: 0.3rem; font-size: clamp(2.2rem, 5vw, 4.75rem); font-weight: 700; line-height: 1; letter-spacing: -0.045em; text-align: left; color: #6b8b8f; transition: color 0.25s, translate 0.5s cubic-bezier(0.3, 0.8, 0.3, 1); }
+    .picker-names button[aria-pressed='true'] { color: var(--color-teal); }
+    .picker-details { display: grid; }
+    .picker-details > div { grid-area: 1 / 1; visibility: hidden; opacity: 0; }
+    .picker-details > .is-shown { visibility: visible; opacity: 1; transition: opacity 0.4s 0.15s; }
+    .service-cloth { position: relative; overflow: hidden; min-height: 11rem; height: 100%; max-height: 16rem; }
+
+    .handover-photo { overflow: hidden; }
+    .handover-photo img { display: block; width: 100%; height: auto; scale: 1.1; transform-origin: top; }
+    .way-photo { overflow: hidden; }
+
+    .wave-join { display: block; width: 100%; height: clamp(3.5rem, 9vw, 8.5rem); margin-block: -2px; }
+    .wave-join + * { position: relative; } /* Covers the wave's soft bottom edge. */
+    .strip { overflow: hidden; padding-block: 1rem 2rem; }
+    .strip-track { display: flex; width: max-content; font-size: clamp(2.8rem, 8vw, 7.5rem); font-weight: 700; line-height: 1.1; letter-spacing: -0.05em; white-space: nowrap; }
+    .strip-track span { display: flex; align-items: center; gap: 0.35em; padding-right: 0.35em; }
+
+    /* Stain remover */
+    .stain-cloth { position: relative; overflow: hidden; min-height: 100svh; padding-block: clamp(6rem, 14vh, 9rem) 4rem; background: #fff; touch-action: pan-y; user-select: none; }
+    .stain { position: absolute; aspect-ratio: 1; width: clamp(9.5rem, 24vw, 23rem); mix-blend-mode: multiply; pointer-events: none; }
+    .stain-coffee { left: 4%; bottom: 1%; }
+    .stain-wine { left: 31%; bottom: 13%; }
+    .stain-ink { right: 18%; top: 9%; }
+    .stain-oil { right: 3%; bottom: 3%; }
+
+    .stain-cloth { display: flex; flex-direction: column; }
+    .washline { position: relative; width: 100%; height: clamp(15rem, 44svh, 30rem); margin: auto 0 -3rem; }
+    .washline > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+    .stain-cloth > .wrap { padding-bottom: 1.75rem; }
+    .hung { --size: min(21vw, 33svh); position: absolute; width: var(--size); margin: calc(var(--size) * -0.03) 0 0 calc(var(--size) / -2); transform-origin: 50% 0; }
+    .hung span { display: block; transform-origin: 50% 0; }
+    .hung span svg { display: block; width: 100%; }
+    .glint { position: absolute; color: #fff; pointer-events: none; }
+    .glint svg { display: block; width: 100%; }
+    .hung .glint { width: 24%; right: -4%; top: 16%; transform-origin: 50% 50%; }
+
+    /* Bag picker */
+    .garment-button { display: flex; flex-direction: column; align-items: center; gap: 0.6rem; padding: 1.1rem 0.25rem; font-weight: 700; font-size: clamp(1rem, 1.4vw, 1.2rem); transition: background-color 0.25s; }
+    .garment { width: clamp(4rem, 9vw, 8rem); transition: translate 0.35s cubic-bezier(0.3, 0.8, 0.3, 1); }
+    .garment-button:hover .garment { translate: 0 -0.4rem; }
+    .garment-button[aria-pressed='true'] { background: #ffffff80; }
+    .garment-button[aria-pressed='true'] .garment { opacity: 0.35; }
+    .bag { width: min(17rem, 60vw); transform-origin: 50% 100%; overflow: visible; }
+
+    /* Van journey */
+    .journey { height: 420vh; --road: 17vh; }
+    .journey-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+    .hills { position: absolute; left: 0; bottom: var(--road); width: 170vw; height: 34vh; }
+    .world { position: absolute; inset: 0 auto 0 0; display: flex; width: 300vw; }
+    .stop { position: relative; width: 100vw; height: 100%; }
+    .stop-copy { padding-top: clamp(5.5rem, 13vh, 8rem); }
+    .building { position: absolute; bottom: var(--road); right: 12vw; width: min(24rem, 44vh, 46vw); }
+    .building.is-shop { width: min(40rem, 66vh, 78vw); right: 8vw; }
+    .building svg { display: block; width: 100%; }
+    .building .parcel { position: absolute; bottom: 0; left: -2%; width: 15%; }
+    .road { position: absolute; inset: auto 0 0; height: var(--road); background: linear-gradient(90deg, #b9e5d4 55%, #0000 55%) 0 42% / 9rem 5px repeat-x, var(--color-teal); }
+    .van { position: absolute; bottom: calc(var(--road) * 0.5); left: 13vw; width: min(34rem, 62vh, 62vw); }
+    .van svg { display: block; width: 100%; overflow: visible; }
+    .wheel { transform-box: fill-box; transform-origin: center; }
+    .van-body { transform-box: fill-box; transform-origin: 50% 100%; }
+
+    /* Loyalty card */
+    .loyalty-stage { perspective: 1200px; }
+    .loyalty-card { display: flex; flex-direction: column; justify-content: space-between; width: min(100%, 36rem); margin-inline: auto; aspect-ratio: 85 / 55; padding: 6%; border-radius: 1.1rem; transform: rotateX(8deg) rotateY(-14deg); box-shadow: 0 50px 70px -35px #00181c; }
+    .stamps { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3%; }
+    .stamp { display: grid; place-items: center; aspect-ratio: 1; border: 2px dashed currentColor; border-radius: 50%; }
+    .stamp svg { width: 66%; overflow: visible; }
+
+    /* Hangtag */
+    .tag { width: 15.5rem; max-width: 100%; }
+    .tag-swing { transform-origin: 50% 0; perspective: 1100px; cursor: grab; touch-action: pan-y; user-select: none; }
+    .tag-cord { display: block; width: 3.2rem; margin: 0 auto -1.35rem; position: relative; z-index: 1; }
+    .tag-card { position: relative; aspect-ratio: 55 / 78; transform-style: preserve-3d; transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1.2); }
+    .tag-card.is-back { transform: rotateY(180deg); }
+    .tag-face { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding: 3.6rem 1.4rem 1.4rem; backface-visibility: hidden; box-shadow: 0 18px 40px -18px #063e4580; }
+    .tag-face::before { content: ''; position: absolute; top: 0.9rem; width: 0.85rem; aspect-ratio: 1; border-radius: 50%; background: var(--color-mint); }
+    .tag-back { transform: rotateY(180deg); padding-top: 2.5rem; }
+
+    /* Forms */
+    .field { width: 100%; min-height: 3.5rem; padding: 0.9rem 1.1rem; background: #fff; border: 2px solid var(--color-teal); border-radius: 0.5rem; font-size: 1.125rem; }
+    .field:focus-visible { outline-offset: 2px; }
+    .field[aria-invalid='true'] { border-color: var(--color-error); }
+    .choice { position: relative; display: block; }
+    .choice input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+    .choice span { display: block; padding: 0.85rem 1.4rem; border: 2px solid var(--color-teal); border-radius: 99rem; font-size: 1.0625rem; font-weight: 700; transition: background-color 0.2s, color 0.2s; }
+    .choice input:checked + span { background: var(--color-teal); color: #fff; }
+    .choice input:focus-visible + span { outline: 3px solid currentColor; outline-offset: 3px; }
+    .choice input:checked:focus-visible + span { outline-color: var(--color-teal); }
+
+    /* Care label reader */
+    .symbol { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 0.75rem; min-width: 0; padding: 1.25rem 0.5rem; font-weight: 700; line-height: 1.2; transition: background-color 0.2s; }
+    .symbol:hover { background: #ffffff66; }
+    .symbol[aria-pressed='true'] { background: #fff; }
+    .care-label { min-height: 27rem; padding: clamp(2rem, 4vw, 3.5rem); background: #fff; border-top: 10px dashed var(--color-mint); }
+}
+
+@media (min-width: 900px) {
+    .cycle-pin { grid-template-columns: 1.25fr 1fr; gap: 4vw; }
+    .cycle-drum { max-height: 86vh; }
+
+    .picker { grid-template-columns: 1fr 1.15fr; grid-template-rows: auto 1fr; gap: 3rem 5vw; margin-top: 4.5rem; }
+    .picker-cloth { grid-column: 2; grid-row: 1 / 3; height: 78vh; min-height: 34rem; }
+    .picker-details { align-self: end; }
+    .picker-names button[aria-pressed='true'] { translate: 0.6rem 0; }
+}
+
+@media (max-width: 639px) {
+    .hero-title { font-size: 17vw; }
+    .site-header .btn-small { padding: 0.6rem 0.95rem; font-size: 0.9rem; }
+}
+
+@media (max-width: 899px) {
+    .stain-coffee { left: -4%; bottom: 27%; }
+    .stain-wine { left: auto; right: -4%; bottom: 33%; }
+    .stain-ink { right: auto; left: 6%; top: auto; bottom: 2%; }
+    .stain-oil { right: 2%; bottom: 7%; }
+    .stain { width: 46vw; max-width: 16rem; }
+    .building { right: 5vw; }
+    .van { left: 4vw; }
+    /* Two large garments instead of four tiny ones. */
+    .hung { --size: min(45vw, 36svh); }
+    .hung:nth-child(2) { left: 26% !important; top: 12.3% !important; }
+    .hung:nth-child(3) { left: 74% !important; top: 12.3% !important; }
+    .hung:nth-child(n + 4) { display: none; }
+    .building .parcel { left: auto; right: 4%; }
+    .cycle-pin { grid-template-rows: minmax(0, 1fr) auto; padding-block: 5rem 2rem; gap: 1.5rem; }
+    .cycle-drum { height: 100%; }
+    .cycle-steps { font-size: 1rem; gap: 0.25rem 1rem; }
+    .cycle-stages { margin-top: 1rem; }
+    .stage .display-2 { font-size: 2.1rem; }
+    .stage p { margin-top: 0.75rem; font-size: 1rem; }
+}
+
+/* Without motion the cycle is a plain list beside the finished, folded shirt's drum. */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 0.01ms !important; }
+    .tide { display: none; }
+    .cycle { height: auto; padding-block: 6rem; }
+    .cycle-pin { position: static; height: auto; }
+    .cycle-stages { gap: 3rem; }
+    .stage { grid-area: auto; }
+    .journey { height: auto; }
+    .journey-pin { position: static; height: auto; }
+    .world { position: static; display: block; width: auto; }
+    .stop { width: auto; height: auto; padding-bottom: 4rem; }
+    .building { position: relative; right: auto; bottom: auto; margin: 2rem 5vw 0; }
+    .hills, .road, .van { display: none; }
+    .cycle-steps, .crease, .mark, .band, .water, .big-spark { display: none; }
+}
