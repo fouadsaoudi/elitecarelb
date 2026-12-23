@@ -26,6 +26,28 @@ Set these in `.env`. Empty contact details are hidden on the site.
 
 Prices live in the `services.price` column. While empty, the site shows "Ask us for a price".
 
+## Deploy with Docker
+
+Point the domain's DNS at the server and open ports 80 and 443. Nothing else may be using them. HTTPS is set up automatically.
+
+```sh
+git clone https://github.com/fouadsaoudi/elitecarelb.git && cd elitecarelb
+cp .env.example .env
+sed -i "s|^APP_KEY=.*|APP_KEY=base64:$(openssl rand -base64 32)|" .env
+nano .env   # set DOMAIN and the keys under "Before launch"
+docker compose up -d --build
+```
+
+Generate `APP_KEY` once and keep it. Logs: `docker compose logs -f app`. Update: `git pull && docker compose up -d --build`. After editing `.env`, run `docker compose up -d`.
+
+Bookings, customers and messages live in the `storage` volume. `docker compose down -v` deletes them. To back up:
+
+```sh
+docker compose stop app
+docker compose cp app:/app/storage/app/database.sqlite ../elitecare-backup.sqlite
+docker compose start app
+```
+
 ## API
 
 | Method | Path | Access |
