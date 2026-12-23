@@ -15,6 +15,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Only the APP_URL host is served. Laravel skips this check when APP_ENV is local.
+        $middleware->trustHosts(subdomains: false);
         $middleware->web(append: [HandleInertiaRequests::class]);
         $middleware->alias(['crm' => EnsureCrmToken::class]);
     })

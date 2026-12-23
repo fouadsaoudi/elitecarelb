@@ -28,13 +28,13 @@ Prices live in the `services.price` column. While empty, the site shows "Ask us 
 
 ## Deploy with Docker
 
-Point the domain's DNS at the server and open ports 80 and 443. Nothing else may be using them. HTTPS is set up automatically.
+Point the DNS of `elitecarelb.com` at the server and open ports 80 and 443. Nothing else may be using them. HTTPS is set up automatically. Only `elitecarelb.com` is served; the domain is set in `compose.yaml`.
 
 ```sh
 git clone https://github.com/fouadsaoudi/elitecarelb.git && cd elitecarelb
 cp .env.example .env
 sed -i "s|^APP_KEY=.*|APP_KEY=base64:$(openssl rand -base64 32)|" .env
-nano .env   # set DOMAIN and the keys under "Before launch"
+nano .env   # set the keys under "Before launch"
 docker compose up -d --build
 ```
 
@@ -53,8 +53,8 @@ docker compose start app
 | Method | Path | Access |
 | --- | --- | --- |
 | GET | `/api/v1/services` | Public |
-| POST | `/api/v1/bookings` | Public, 10 per minute |
-| POST | `/api/v1/messages` | Public, 10 per minute |
+| POST | `/api/v1/bookings` | From this website only, 10 per minute |
+| POST | `/api/v1/messages` | From this website only, 10 per minute |
 | GET | `/api/v1/crm/bookings?status=new` | Token |
 | GET, PATCH | `/api/v1/crm/bookings/{reference}` | Token. PATCH takes `status` |
 | GET | `/api/v1/crm/customers` | Token |

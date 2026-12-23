@@ -7,9 +7,9 @@ services:
       APP_ENV: production
       APP_DEBUG: "false"
       APP_KEY: ${APP_KEY:?Set APP_KEY in .env}
-      APP_URL: https://${DOMAIN:?Set DOMAIN in .env}
+      APP_URL: https://elitecarelb.com
       # Caddy gets and renews the HTTPS certificate for this name.
-      SERVER_NAME: ${DOMAIN}
+      SERVER_NAME: elitecarelb.com
       SESSION_SECURE_COOKIE: "true"
       LOG_CHANNEL: stderr
       LOG_LEVEL: warning

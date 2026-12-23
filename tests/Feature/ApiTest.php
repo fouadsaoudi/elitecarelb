@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Booking;
 use App\Models\Customer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
 
@@ -13,6 +14,13 @@ class ApiTest extends TestCase
     use RefreshDatabase;
 
     protected $seed = true;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->withHeader('Origin', config('app.url'));
+    }
 
     private function payload(array $overrides = []): array
     {
@@ -57,6 +65,35 @@ class ApiTest extends TestCase
 
         config(['elitecare.pickup' => false]);
         $this->postJson('/api/v1/bookings', $this->payload(['method' => 'pickup', 'address' => 'x']))->assertJsonValidationErrors('method');
+    }
+
+    #[TestWith(['bookings', 'https://evil.test'])]
+    #[TestWith(['bookings', ''])]
+    #[TestWith(['messages', 'https://evil.test'])]
+    #[TestWith(['messages', ''])]
+    public function test_other_websites_cannot_submit(string $path, string $origin): void
+    {
+        $this->withHeader('Origin', $origin)->postJson("/api/v1/$path", $this->payload(['body' => 'Hello']))->assertForbidden();
+    }
+
+    public function test_other_websites_cannot_read_the_api(): void
+    {
+        $this->withHeader('Origin', 'https://evil.test')->getJson('/api/v1/services')
+            ->assertHeader('Access-Control-Allow-Origin', config('app.url'));
+    }
+
+    public function test_only_the_app_domain_is_served_in_production(): void
+    {
+        $this->app['env'] = 'production';
+        config(['app.url' => 'https://elitecarelb.com']);
+
+        try {
+            $this->get('https://elitecarelb.com/up')->assertOk();
+            $this->get('https://www.elitecarelb.com/up')->assertBadRequest();
+            $this->get('https://evil.test/up')->assertBadRequest();
+        } finally {
+            Request::setTrustedHosts([]);
+        }
     }
 
     public function test_message_is_stored(): void
