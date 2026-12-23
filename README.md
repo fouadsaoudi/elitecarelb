@@ -40,3 +40,4 @@ Prices live in the `services.price` column. While empty, the site shows "Ask us 
 
 Send the token as `Authorization: Bearer <CRM_API_TOKEN>`. Booking statuses: `new`, `confirmed`, `in_care`, `ready`, `completed`, `cancelled`.
 # elitecare
+# elitecarelb
