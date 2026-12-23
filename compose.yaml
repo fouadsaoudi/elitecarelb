@@ -10,6 +10,11 @@ services:
       APP_URL: https://elitecarelb.com
       # Caddy gets and renews the HTTPS certificate for this name.
       SERVER_NAME: elitecarelb.com
+      # www only redirects to the main domain. It gets its own certificate.
+      CADDY_EXTRA_CONFIG: |
+        www.elitecarelb.com {
+          redir https://elitecarelb.com{uri} permanent
+        }
       SESSION_SECURE_COOKIE: "true"
       LOG_CHANNEL: stderr
       LOG_LEVEL: warning

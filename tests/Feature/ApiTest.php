@@ -6,6 +6,7 @@ use App\Models\Booking;
 use App\Models\Customer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
 
@@ -43,6 +44,17 @@ class ApiTest extends TestCase
         config(['elitecare.crm_token' => 'secret-token']);
 
         $this->withoutVite()->get($url)->assertOk()->assertSee('Wash & fold', false)->assertDontSee('secret-token');
+    }
+
+    #[TestWith(['/'])]
+    #[TestWith(['/services'])]
+    #[TestWith(['/book'])]
+    #[TestWith(['/contact'])]
+    public function test_pages_load_when_routes_are_cached(string $url): void
+    {
+        Route::getRoutes()->match(Request::create($url))->prepareForSerialization();
+
+        $this->withoutVite()->get($url)->assertOk();
     }
 
     public function test_booking_is_stored_and_customers_are_matched_by_phone(): void
