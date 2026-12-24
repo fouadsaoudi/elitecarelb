@@ -112,6 +112,24 @@
     .garment-button[aria-pressed='true'] .garment { opacity: 0.35; }
     .bag { width: min(17rem, 60vw); transform-origin: 50% 100%; overflow: visible; }
 
+    /* Google's embed cannot be styled, so turn it grey, then tint the lights mint and the darks teal. */
+    .brand-map {
+        position: relative;
+        isolation: isolate;
+        background: #fff;
+    }
+    .brand-map iframe { filter: grayscale(1) brightness(.66) contrast(3); }
+    .brand-map::before,
+    .brand-map::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        pointer-events: none;
+    }
+    .brand-map::before { background: #e3f6ee; mix-blend-mode: multiply; }
+    .brand-map::after { background: #063e45; mix-blend-mode: screen; }
+
     /* WhatsApp's own green, so people recognise it. */
     .whatsapp-button { position: fixed; z-index: 30; right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 0.7rem; padding: 0.85rem; border-radius: 99rem; background: #25d366; color: var(--color-teal); font-weight: 700; box-shadow: 0 8px 24px -6px #00181c99; }
     .whatsapp-button svg { width: 2rem; }

@@ -7,6 +7,8 @@ return [
     // Lebanese numbers as people dial them here. The site adds +961 to the call links.
     'phones' => ['70 696 690', '01 349 396'],
     'whatsapp' => env('ELITECARE_WHATSAPP') ?: '+961 70 696 690',
+    // Where the shop's pin sits on the map (latitude,longitude).
+    'map' => '33.8974526,35.4836998',
     'address' => env('ELITECARE_ADDRESS'),
     'instagram' => env('ELITECARE_INSTAGRAM'),
     'hours' => env('ELITECARE_HOURS'),

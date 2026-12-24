@@ -43,6 +43,23 @@ export default function ContactForm({ brand }) {
                         <p role="status" className="text-lg font-bold">{status === 'sent' && 'Message sent. We will reply to the number you gave us.'}</p>
                     </form>
                 </div>
+                <div className="mt-14 grid overflow-hidden rounded-[1.1rem] bg-teal text-white md:mt-20 lg:grid-cols-[1fr_2fr]">
+                    <div className="flex flex-col items-start justify-between gap-8 p-6 md:p-10">
+                        <div>
+                            <h3 className="display-3">Find our shop</h3>
+                            <p className="mt-3 text-xl">Hamra, Beirut</p>
+                        </div>
+                        <a className="btn btn-mint" href={`https://www.google.com/maps/dir/?api=1&destination=${brand.map}`} target="_blank" rel="noopener">Get directions</a>
+                    </div>
+                    <div className="brand-map h-80 md:h-96">
+                        <iframe
+                            title="Map showing our shop in Hamra, Beirut"
+                            src={`https://maps.google.com/maps?q=${brand.map}&z=17&hl=en&output=embed`}
+                            loading="lazy"
+                            className="h-full w-full border-0"
+                        />
+                    </div>
+                </div>
             </div>
         </section>
     );
