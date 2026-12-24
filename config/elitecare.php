@@ -5,7 +5,7 @@ return [
     // Brand guide: delivery messages may only run if pickup and delivery are offered.
     'pickup' => (bool) env('ELITECARE_PICKUP', true),
     // Lebanese numbers as people dial them here. The site adds +961 to the call links.
-    'phones' => ['70 696 690', '01 349 396'],
+    'phones' => ['70 696 690', '21 349 396'],
     'whatsapp' => env('ELITECARE_WHATSAPP') ?: '+961 70 696 690',
     // Where the shop's pin sits on the map (latitude,longitude).
     'map' => '33.8974526,35.4836998',
