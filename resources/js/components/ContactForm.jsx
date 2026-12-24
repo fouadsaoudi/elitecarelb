@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import Field, { FieldError } from '../components/Field';
-import { ContactDetails } from '../components/Layout';
-import PressedHeading from '../components/PressedHeading';
 import { post } from '../lib/api';
+import Fabric from './Fabric';
+import Field, { FieldError } from './Field';
+import { ContactDetails } from './Layout';
 
 const EMPTY = { name: '', phone: '', body: '' };
 
-export default function Contact({ brand }) {
+export default function ContactForm({ brand }) {
     const [form, setForm] = useState(EMPTY);
     const [errors, setErrors] = useState({});
     const [status, setStatus] = useState('idle');
@@ -23,15 +23,16 @@ export default function Contact({ brand }) {
     };
 
     return (
-        <section className="bg-white pt-40 pb-28 md:pt-56 md:pb-40">
-            <div className="wrap">
-                <PressedHeading className="display-1">Ask us anything</PressedHeading>
-                <div className="mt-14 grid gap-16 lg:grid-cols-[1fr_1.4fr] lg:gap-24">
+        <section id="contact" className="relative overflow-hidden bg-mint text-teal">
+            <Fabric tone="mint" />
+            <div className="wrap relative py-20 md:py-28">
+                <div className="grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
                     <div>
-                        <p className="max-w-sm text-xl">A stubborn stain, a wedding dress, a weekly order for your business. Tell us what it is and we will tell you what we can do.</p>
+                        <h2 className="display-2">Contact us</h2>
+                        <p className="mt-5 max-w-sm text-xl">Tell us what you need cleaned. We will reply to your phone number.</p>
                         <div className="mt-10"><ContactDetails brand={brand} /></div>
                     </div>
-                    <form onSubmit={submit} noValidate className="space-y-8">
+                    <form onSubmit={submit} noValidate className="space-y-8 rounded-[1.1rem] bg-white p-5 md:p-10">
                         <div className="grid gap-8 sm:grid-cols-2">
                             <Field label="Your name" autoComplete="name" maxLength={120} {...bind('name')} />
                             <Field label="Phone or WhatsApp" type="tel" autoComplete="tel" maxLength={30} {...bind('phone')} />

@@ -1,7 +1,6 @@
 import { animate } from 'animejs';
 import { useRef, useState } from 'react';
 import { reducedMotion } from '../lib/motion';
-import Go from './Go';
 import Logo from './Logo';
 
 export const GARMENTS = [
@@ -13,7 +12,7 @@ export const GARMENTS = [
     ['Duvet', 'bedding-linen', ['M12 24Q50 12 88 24Q96 52 88 80Q50 90 12 80Q4 52 12 24Z', 'M37 18Q33 50 37 85M63 18Q67 50 63 85M8 52Q50 46 92 52']],
 ];
 
-function Garment({ paths }) {
+export function Garment({ paths }) {
     return (
         <svg viewBox="0 0 100 100" className="garment" stroke="currentColor" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
             {paths.map((d, i) => <path key={d} d={d} fill={i ? 'none' : '#fff'} />)}
@@ -87,7 +86,7 @@ export default function BagPicker({ services }) {
                     <div aria-live="polite" className="mt-6 min-h-16 max-w-sm text-lg">
                         {needed.length ? <p>You need <strong>{needed.map(({ name }) => name.toLowerCase()).join(', ')}</strong>.</p> : <p>Your bag is empty for now.</p>}
                     </div>
-                    {needed.length > 0 && <Go href={`/book?service=${needed.map(({ slug }) => slug).join(',')}`} className="btn btn-teal mt-2">Book this bag</Go>}
+                    {needed.length > 0 && <a href="#contact" className="btn btn-teal mt-2">Ask about this bag</a>}
                 </div>
             </div>
         </section>

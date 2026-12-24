@@ -11,8 +11,6 @@ class Booking extends Model
 {
     public const STATUSES = ['new', 'confirmed', 'in_care', 'ready', 'completed', 'cancelled'];
 
-    public const TIME_WINDOWS = ['morning', 'afternoon', 'evening'];
-
     protected $fillable = ['contact_name', 'method', 'address', 'date', 'time_window', 'notes', 'status'];
 
     protected $attributes = ['status' => 'new'];

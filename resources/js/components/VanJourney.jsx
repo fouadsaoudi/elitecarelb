@@ -1,23 +1,27 @@
-import { createTimeline, onScroll } from 'animejs';
-import { useMotion } from '../lib/motion';
-import Go from './Go';
+import { useEffect, useRef, useState } from 'react';
 import Logo from './Logo';
 
+// Title, text, and what the button does next.
 const STOPS = [
-    ['We come to your door', 'Choose a day and a part of the day. Have the bag ready and we will collect it.'],
-    ['Cared for at the shop', 'Every piece is checked in, then washed, cleaned or pressed the way its label asks.'],
-    ['Back, ready to wear', 'Folded or on a hanger, covered, and brought to the same door.'],
+    ['We come to your hotel', 'We collect your sheets, towels and uniforms. We come to homes too.', 'Drive to our shop'],
+    ['We clean it at our shop', 'We check every piece, then wash, clean or iron it.', 'Drive back to the hotel'],
+    ['Back to you, all clean', 'Clean, folded and ready to use.', 'Start again'],
 ];
 
-function House() {
+function Hotel() {
     return (
-        <svg viewBox="0 0 400 380" aria-hidden="true">
-            <path d="M40 380V150L200 40L360 150V380Z" fill="#fff" />
-            <path d="M16 168L200 38L384 168" fill="none" stroke="#063E45" strokeWidth="22" strokeLinejoin="round" strokeLinecap="round" />
-            <path d="M162 380V246Q162 208 200 208T238 246V380Z" fill="#063E45" />
-            <circle cx="224" cy="300" r="5" fill="#B9E5D4" />
-            {[76, 268].map((x) => <path key={x} d={`M${x} 222h56v66h-56zM${x + 28} 222v66M${x} 255h56`} fill="#B9E5D4" stroke="#063E45" strokeWidth="6" />)}
-            <path d="M148 372H252V380H148Z" fill="#7fb8a5" />
+        <svg viewBox="0 0 400 460" aria-hidden="true">
+            <path d="M34 460V84H366V460Z" fill="#fff" />
+            <path d="M18 66H382V92H18Z" fill="#063E45" />
+            <path d="M104 8H296V66H104Z" fill="#063E45" />
+            <text x="200" y="50" textAnchor="middle" fontSize="38" fontWeight="700" letterSpacing="5" fill="#fff">HOTEL</text>
+            {[122, 214].map((y) => [62, 138, 214, 290].map((x) => (
+                <path key={`${x}-${y}`} d={`M${x} ${y}h48v62h-48zM${x + 24} ${y}v62`} fill="#B9E5D4" stroke="#063E45" strokeWidth="5" />
+            )))}
+            {[62, 290].map((x) => <path key={x} d={`M${x} 334h48v62h-48zM${x + 24} 334v62`} fill="#B9E5D4" stroke="#063E45" strokeWidth="5" />)}
+            <path d="M146 460V344H254V460Z" fill="#063E45" />
+            <path d="M156 354H196V460H156ZM204 354H244V460H204Z" fill="#B9E5D4" />
+            <path d="M128 306H272L286 344H114Z" fill="#063E45" />
         </svg>
     );
 }
@@ -65,59 +69,82 @@ function Van() {
     );
 }
 
-function Parcel({ className }) {
+// The hotel's linen on a trolley: a heap of used sheets going out, a neat folded pile coming back.
+function Linen({ clean }) {
     return (
-        <svg viewBox="0 0 60 76" className={`parcel ${className}`} aria-hidden="true">
-            <path d="M19 22C17 2 43 2 41 22" fill="none" stroke="#063E45" strokeWidth="4" />
-            <path d="M5 20H55L52 74H8Z" fill="#fff" stroke="#063E45" strokeWidth="4" strokeLinejoin="round" />
-            <path d="M8 56Q22 46 32 54T53 52L52 74H8Z" fill="#063E45" />
+        <svg viewBox="0 0 130 130" className={`linen ${clean ? 'linen-back' : 'linen-out'}`} aria-hidden="true">
+            <g stroke="#063E45" strokeWidth="4" strokeLinejoin="round" strokeLinecap="round">
+                {clean ? (
+                    [[22, '#fff'], [44, '#B9E5D4'], [66, '#fff'], [88, '#B9E5D4']].map(([y, fill]) => <path key={y} d={`M26 ${y}H96Q106 ${y} 106 ${y + 10}T96 ${y + 20}H26ZM26 ${y + 10}H92`} fill={fill} />)
+                ) : (
+                    <>
+                        <path d="M22 66Q14 40 38 38Q44 14 68 24Q94 14 96 40Q116 46 106 66Z" fill="#fff" />
+                        <path d="M38 38Q52 42 54 58M68 24Q64 38 76 46M96 40Q84 44 86 58" fill="none" />
+                        <path d="M14 62H114L106 108H22Z" fill="#7fb8a5" />
+                    </>
+                )}
+                <path d="M10 110H118V52" fill="none" />
+            </g>
+            <path d="M22 120a8 8 0 1 0 16 0a8 8 0 1 0-16 0M92 120a8 8 0 1 0 16 0a8 8 0 1 0-16 0" fill="#063E45" stroke="#fff" strokeWidth="2" />
         </svg>
     );
 }
 
 export default function VanJourney() {
-    const root = useMotion(() => {
-        // translateX, not x: on an <svg>, Anime.js sets x as an attribute.
-        // Wait at the door, drive, wait at the shop, drive, wait at the door.
-        const tl = createTimeline({
-            defaults: { ease: 'inOut(2)' },
-            autoplay: onScroll({ target: root.current, enter: 'top top', leave: 'bottom bottom', sync: 0.5 }),
-        });
-        for (const [leg, start] of [[0, 350], [1, 1650]]) {
-            tl.add('.world', { x: [`${leg * -100}vw`, `${(leg + 1) * -100}vw`], duration: 1000 }, start)
-                .add('.hills', { translateX: [`${leg * -30}vw`, `${(leg + 1) * -30}vw`], duration: 1000 }, start)
-                .add('.wheel', { rotate: [leg * 900, (leg + 1) * 900], duration: 1000 }, start)
-                .add('.van-body', { rotate: [0, -1.2, 0, 1, 0], duration: 1000 }, start);
-        }
-        tl.add('.parcel-out', { translateX: [0, -90], translateY: [0, -70], scale: [1, 0], duration: 260, ease: 'in(2)' }, 60)
-            .add('.parcel-back', { translateX: [-90, 0], translateY: [-70, 0], scale: [0, 1], duration: 300, ease: 'out(2)' }, 2700);
-    });
+    const [step, setStep] = useState(0);
+    const last = step === STOPS.length - 1;
+    const root = useRef(null);
+    const drive = (by) => setStep((at) => Math.max(0, Math.min(STOPS.length - 1, at + by)));
+
+    // The keyboard's arrow keys drive too, while this section fills the middle of the screen.
+    useEffect(() => {
+        const onKey = (event) => {
+            const by = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+            if (!by || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.target.closest?.('input, textarea')) return;
+            const box = root.current.getBoundingClientRect();
+            if (box.top < innerHeight / 2 && box.bottom > innerHeight / 2) drive(by);
+        };
+        addEventListener('keydown', onKey);
+        return () => removeEventListener('keydown', onKey);
+    }, []);
 
     return (
-        <section ref={root} className="journey bg-mint text-teal" aria-label="How pickup works">
-            <div className="journey-pin">
-                <svg className="hills" viewBox="0 0 1600 300" preserveAspectRatio="none" aria-hidden="true">
-                    <path d="M0 120C200 20 380 40 560 120S900 220 1100 110S1420 40 1600 120V300H0Z" fill="#a3d8c4" />
-                    <path d="M0 200C240 120 420 160 640 200S1060 250 1240 180S1500 150 1600 190V300H0Z" fill="#8fcab4" />
-                </svg>
-                <div className="world">
+        <section ref={root} className="journey bg-mint text-teal" data-step={step} style={{ '--step': step }} aria-label="How pickup works">
+            <svg className="hills" viewBox="0 0 1600 300" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0 120C200 20 380 40 560 120S900 220 1100 110S1420 40 1600 120V300H0Z" fill="#a3d8c4" />
+                <path d="M0 200C240 120 420 160 640 200S1060 250 1240 180S1500 150 1600 190V300H0Z" fill="#8fcab4" />
+            </svg>
+            <div className="world" aria-hidden="true">
+                <div className="stop"><div className="building"><Hotel /><Linen /></div></div>
+                <div className="stop"><div className="building is-shop"><Shop /></div></div>
+                <div className="stop"><div className="building"><Hotel /><Linen clean /></div></div>
+                <div className="road" />
+            </div>
+            <div className="van"><Van /></div>
+            <div className="wrap journey-copy">
+                {/* All three texts share one spot, so the button never moves. */}
+                <div className="grid" aria-live="polite">
                     {STOPS.map(([title, text], i) => (
-                        <div key={title} className="stop">
-                            <div className="wrap stop-copy">
-                                <h2 className="display-2">{title}</h2>
-                                <p className="mt-4 max-w-md text-lg md:text-xl">{text}</p>
-                                {i === 2 && <Go href="/book?method=pickup" className="btn btn-teal mt-6">Book a pickup</Go>}
-                            </div>
-                            <div className={i === 1 ? 'building is-shop' : 'building'}>
-                                {i === 1 ? <Shop /> : <House />}
-                                {i === 0 && <Parcel className="parcel-out" />}
-                                {i === 2 && <Parcel className="parcel-back" />}
-                            </div>
+                        <div key={title} className={`[grid-area:1/1] ${i === step ? '' : 'invisible'}`}>
+                            <p className="font-bold">Step {i + 1} of {STOPS.length}</p>
+                            <h2 className="display-2 mt-2">{title}</h2>
+                            <p className="mt-4 max-w-md text-lg md:text-xl">{text}</p>
                         </div>
                     ))}
-                    <div className="road" />
                 </div>
-                <div className="van"><Van /></div>
+                <div className="mt-6 flex flex-wrap gap-3">
+                    <button type="button" onClick={() => setStep(last ? 0 : step + 1)} className={`btn ${last ? 'ring-2 ring-teal ring-inset' : 'btn-teal'}`}>
+                        {STOPS[step][2]}{!last && <span className="drive-arrow" aria-hidden="true">→</span>}
+                    </button>
+                    {last && <a href="#contact" className="btn btn-teal">Ask about pickup</a>}
+                </div>
+            </div>
+            <div className="drive-keys">
+                {[['Drive back', -1, step === 0, 'M19 12H5M11 5L4 12L11 19'], ['Drive forward', 1, last, 'M5 12H19M13 5L20 12L13 19']].map(([label, by, end, path]) => (
+                    <button key={label} type="button" aria-label={label} aria-disabled={end} onClick={() => drive(by)}>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={path} /></svg>
+                    </button>
+                ))}
             </div>
         </section>
     );

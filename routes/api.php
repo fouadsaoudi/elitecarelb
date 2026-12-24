@@ -9,7 +9,6 @@ Route::prefix('v1')->group(function () {
     Route::get('services', [PublicController::class, 'services'])->middleware('throttle:60,1');
 
     Route::middleware(['throttle:10,1', EnsureSameOrigin::class])->group(function () {
-        Route::post('bookings', [PublicController::class, 'storeBooking']);
         Route::post('messages', [PublicController::class, 'storeMessage']);
     });
 

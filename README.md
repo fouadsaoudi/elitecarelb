@@ -1,6 +1,6 @@
 # Elite Care
 
-Marketing and booking site for Elite Care Laundry. Laravel 13, Inertia, React 19, Tailwind 4 and Anime.js 5.
+Marketing site for Elite Care Laundry. Laravel 13, Inertia, React 19, Tailwind 4 and Anime.js 5.
 
 ## Run it
 
@@ -19,12 +19,13 @@ Set these in `.env`. Empty contact details are hidden on the site.
 
 | Key | Meaning |
 | --- | --- |
-| `ELITECARE_PICKUP` | `false` removes every pickup and delivery message and option |
+| `ELITECARE_PICKUP` | `false` removes every pickup and delivery message |
 | `ELITECARE_WHATSAPP`, `ELITECARE_ADDRESS`, `ELITECARE_INSTAGRAM`, `ELITECARE_HOURS` | Contact details |
+| `ELITECARE_LOYALTY` | `true` shows the loyalty card section. Hidden by default |
 | `ELITECARE_LOYALTY_REWARD` | Finishes "Fill all six and ..." on the loyalty card. Empty says the reward is coming soon |
 | `CRM_API_TOKEN` | Secret for the CRM endpoints. They reject everything until it is set |
 
-Prices live in the `services.price` column. While empty, the site shows "Ask us for a price".
+The phone numbers, and the WhatsApp number used while `ELITECARE_WHATSAPP` is empty, are in `config/elitecare.php`. The site shows no prices. The list of things we clean is in `resources/js/components/CleanList.jsx`.
 
 ## Deploy with Docker
 
@@ -53,14 +54,13 @@ docker compose start app
 | Method | Path | Access |
 | --- | --- | --- |
 | GET | `/api/v1/services` | Public |
-| POST | `/api/v1/bookings` | From this website only, 10 per minute |
 | POST | `/api/v1/messages` | From this website only, 10 per minute |
 | GET | `/api/v1/crm/bookings?status=new` | Token |
 | GET, PATCH | `/api/v1/crm/bookings/{reference}` | Token. PATCH takes `status` |
 | GET | `/api/v1/crm/customers` | Token |
 | GET | `/api/v1/crm/messages` | Token |
 
-Send the token as `Authorization: Bearer <CRM_API_TOKEN>`. Booking statuses: `new`, `confirmed`, `in_care`, `ready`, `completed`, `cancelled`.
+Send the token as `Authorization: Bearer <CRM_API_TOKEN>`. Booking statuses: `new`, `confirmed`, `in_care`, `ready`, `completed`, `cancelled`. The website no longer takes bookings; these endpoints serve the ones already stored.
 # elitecare
 # elitecarelb
 # elitecarelb

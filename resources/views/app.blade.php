@@ -15,6 +15,6 @@
 </head>
 <body>
     @inertia
-    <noscript>Elite Care is a laundry and garment care service. Turn on JavaScript to see our services and book.</noscript>
+    <noscript>Elite Care is a laundry and garment care service. Turn on JavaScript to see our services and contact us.</noscript>
 </body>
 </html>

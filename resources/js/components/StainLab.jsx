@@ -1,24 +1,29 @@
-import { animate } from 'animejs';
+import { animate, spring, stagger } from 'animejs';
 import { useEffect, useRef, useState } from 'react';
-import { reducedMotion } from '../lib/motion';
+import { reducedMotion, useMotion } from '../lib/motion';
+import { GARMENTS } from './BagPicker';
 import Fabric from './Fabric';
-import Go from './Go';
-import Spotless from './Spotless';
+import Spotless, { Glint } from './Spotless';
 
-const SIZE = 420;
-const CELLS = 12;
-const STAINS = [
-    { id: 'coffee', name: 'Coffee', tip: 'Blot it, do not rub. Then rinse from the back of the fabric with cold water.', seed: 3, colour: [104, 62, 28], fill: 0.3, rim: 0.6, drops: 5 },
-    { id: 'wine', name: 'Red wine', tip: 'Blot it and keep it damp. Once wine dries, it is much harder to lift.', seed: 11, colour: [122, 18, 52], fill: 0.62, rim: 0.35, drops: 13 },
-    { id: 'ink', name: 'Ink', tip: 'Keep water away, it can spread the ink. Put paper towel underneath and bring it to us.', seed: 23, colour: [24, 34, 98], fill: 0.85, rim: 0.3, drops: 9 },
-    { id: 'oil', name: 'Cooking oil', tip: 'No water yet. Cover it with cornflour, let that soak up the oil, then brush it off.', seed: 37, colour: [176, 132, 26], fill: 0.4, rim: 0.28, drops: 4 },
-];
+// Garments are drawn 100 units wide, in a box that starts 14 units up to leave room for the hanger.
+const WIDTH = 100;
+const HEIGHT = 108;
+const TOP = -14;
+const SCALE = 5;
+const BRUSH = 14;
+// `spots` are [x, y, radius] in garment units.
+const LAUNDRY = [
+    { name: 'Shirt', spots: [[40, 48, 12], [62, 74, 8]], seed: 3, colour: [104, 62, 28], fill: 0.4, rim: 0.6 }, // Coffee
+    { name: 'Dress', spots: [[48, 74, 13], [52, 38, 7]], seed: 11, colour: [122, 18, 52], fill: 0.65, rim: 0.35 }, // Red wine
+    { name: 'T-shirt', spots: [[45, 54, 13], [62, 77, 7]], seed: 37, colour: [176, 132, 26], fill: 0.5, rim: 0.4 }, // Cooking oil
+    { name: 'Suit', spots: [[39, 72, 10], [64, 50, 9]], seed: 23, colour: [24, 34, 98], fill: 0.8, rim: 0.3 }, // Ink
+].map((item) => ({ ...item, paths: GARMENTS.find(([garment]) => garment === item.name)[2] }));
+// [left %, top %, width %] of the stars that burst from a garment as it comes clean.
+const STARS = [[34, 38, 34], [4, 26, 20], [72, 58, 22], [8, 66, 24], [66, 14, 18], [42, 78, 18]];
 
-function paint(canvas, { seed, colour, fill, rim, drops }) {
-    const ctx = canvas.getContext('2d');
+function paint(ctx, { paths, spots, seed, colour, fill, rim }) {
     let state = seed * 9973;
     const random = () => (state = (state * 16807) % 2147483647) / 2147483647;
-    const ink = (alpha) => `rgba(${colour}, ${alpha})`;
     const blob = (x, y, radius, wobble) => {
         const waves = [1, 2, 3, 4, 6, 7, 9, 13].map((turns) => [turns, random() * 6.28, ((0.4 + random() * 0.6) * wobble) / turns ** 0.8]);
         ctx.beginPath();
@@ -27,63 +32,58 @@ function paint(canvas, { seed, colour, fill, rim, drops }) {
             ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
         }
         ctx.closePath();
-    };
-    ctx.clearRect(0, 0, SIZE, SIZE);
-    blob(SIZE / 2, SIZE / 2, SIZE * 0.29, 0.22);
-    ctx.fillStyle = ink(fill);
-    ctx.fill();
-    ctx.strokeStyle = ink(rim);
-    ctx.lineWidth = 7;
-    ctx.stroke();
-    for (let i = 0; i < drops; i++) {
-        const angle = random() * 6.28;
-        const distance = SIZE * (0.36 + random() * 0.09);
-        blob(SIZE / 2 + Math.cos(angle) * distance, SIZE / 2 + Math.sin(angle) * distance, 3 + random() * 11, 0.2);
         ctx.fill();
+    };
+    ctx.setTransform(SCALE, 0, 0, SCALE, 0, -TOP * SCALE);
+    ctx.clip(new Path2D(paths[0])); // Stains stay on the garment.
+    ctx.fillStyle = `rgba(${colour}, ${fill})`;
+    ctx.strokeStyle = `rgba(${colour}, ${rim})`;
+    ctx.lineWidth = 1.2;
+    for (const [x, y, radius] of spots) {
+        blob(x, y, radius, 0.22);
+        ctx.stroke();
+        for (let i = 0; i < 5; i++) {
+            const angle = random() * 6.28;
+            const distance = radius * (1.35 + random() * 0.4);
+            blob(x + Math.cos(angle) * distance, y + Math.sin(angle) * distance, 0.7 + random() * 1.6, 0.2);
+        }
     }
 }
 
-function Stain({ stain, clean, onClean }) {
+function Stain({ item, clean, onClean }) {
     const canvas = useRef(null);
 
     useEffect(() => {
         const el = canvas.current;
         const ctx = el.getContext('2d');
-        paint(el, stain);
+        paint(ctx, item);
 
-        // Cells inside the main blob. Rubbing out most of them counts as clean.
+        // Points inside the spots. Wiping over half of them counts as clean.
         const left = new Set();
-        for (let i = 0; i < CELLS * CELLS; i++) {
-            const [x, y] = [(i % CELLS) + 0.5, Math.floor(i / CELLS) + 0.5];
-            if (Math.hypot(x - CELLS / 2, y - CELLS / 2) < CELLS * 0.29) left.add(i);
-        }
-        const goal = left.size * 0.3;
+        for (let x = 0; x < WIDTH; x += 3)
+            for (let y = 0; y < WIDTH; y += 3) if (item.spots.some(([cx, cy, radius]) => Math.hypot(x - cx, y - cy) < radius)) left.add([x, y]);
+        const goal = left.size * 0.4;
         let last = null;
 
         const rub = (x, y) => {
-            const radius = SIZE * 0.12;
-            const soft = ctx.createRadialGradient(x, y, radius * 0.3, x, y, radius);
+            const soft = ctx.createRadialGradient(x, y, BRUSH * 0.3, x, y, BRUSH);
             soft.addColorStop(0, 'rgba(0,0,0,.75)');
             soft.addColorStop(1, 'rgba(0,0,0,0)');
             ctx.globalCompositeOperation = 'destination-out';
             ctx.fillStyle = soft;
-            ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
-            ctx.globalCompositeOperation = 'source-over';
-            for (const i of left) {
-                const cell = SIZE / CELLS;
-                if (Math.hypot(((i % CELLS) + 0.5) * cell - x, (Math.floor(i / CELLS) + 0.5) * cell - y) < radius * 0.85) left.delete(i);
-            }
-            if (left.size <= goal) onClean(stain.id);
+            ctx.fillRect(x - BRUSH, y - BRUSH, BRUSH * 2, BRUSH * 2);
+            for (const point of left) if (Math.hypot(point[0] - x, point[1] - y) < BRUSH * 0.85) left.delete(point);
+            if (left.size <= goal) onClean();
         };
         const onMove = (event) => {
             const box = el.getBoundingClientRect();
-            const to = [((event.clientX - box.left) / box.width) * SIZE, ((event.clientY - box.top) / box.height) * SIZE];
-            const steps = last ? Math.min(20, Math.ceil(Math.hypot(to[0] - last[0], to[1] - last[1]) / 18)) : 1;
+            const to = [((event.clientX - box.left) / box.width) * WIDTH, ((event.clientY - box.top) / box.height) * HEIGHT + TOP];
+            const steps = last ? Math.min(20, Math.ceil(Math.hypot(to[0] - last[0], to[1] - last[1]) / 4)) : 1;
             for (let i = 1; i <= steps; i++) rub(...(last ? to.map((v, axis) => last[axis] + ((v - last[axis]) * i) / steps) : to));
             last = to;
         };
         const onLeave = () => (last = null);
-        const cloth = el.parentElement;
+        const cloth = el.closest('.stain-cloth');
         cloth.addEventListener('pointermove', onMove);
         cloth.addEventListener('pointerleave', onLeave);
         return () => {
@@ -98,14 +98,78 @@ function Stain({ stain, clean, onClean }) {
         return () => fade.cancel();
     }, [clean]);
 
-    return <canvas ref={canvas} width={SIZE} height={SIZE} className={`stain stain-${stain.id}`} aria-hidden="true" />;
+    return <canvas ref={canvas} width={WIDTH * SCALE} height={HEIGHT * SCALE} className="stain" />;
+}
+
+// A burst of stars, then one that stays on the clean garment.
+function Stars() {
+    const root = useMotion(() => {
+        animate('.burst', { scale: [0, 1.15, 0.85, 1, 0], rotate: [-60, 30], duration: 1700, delay: stagger(90), ease: 'out(2)' });
+        animate('.shine', { scale: [0, 1], rotate: [-90, 0], duration: 500, delay: 1300, ease: 'out(3)' });
+    });
+    return (
+        <div ref={root}>
+            {!reducedMotion() && STARS.map(([left, top, width]) => <Glint key={left} className="burst" style={{ left: `${left}%`, top: `${top}%`, width: `${width}%` }} />)}
+            <Glint className="shine" />
+        </div>
+    );
+}
+
+export function Hand() {
+    return (
+        <svg viewBox="0 0 24 24" fill="currentColor" stroke="#fff" strokeWidth="1.2" strokeLinejoin="round">
+            <path d="M6 14V4a2 2 0 0 1 4 0V8.5a2 2 0 0 1 4 0V9.5a2 2 0 0 1 4 0V11a2 2 0 0 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-6-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82Z" />
+        </svg>
+    );
+}
+
+// A hand wiping from side to side over the next dirty garment, to show what to do.
+function WipeHint() {
+    const root = useMotion(() => {
+        animate('svg', { translateX: ['-55%', '55%'], rotate: [-10, 10], duration: 750, loop: true, alternate: true, ease: 'inOut(2)' });
+    });
+    return (
+        <div ref={root} className="wipe-hint">
+            <Hand />
+            <b>Wipe here</b>
+        </div>
+    );
+}
+
+function Hung({ item, round, hint, clean, onClean }) {
+    const swing = (event) => {
+        if (!clean || reducedMotion()) return;
+        const box = event.currentTarget.getBoundingClientRect();
+        const push = event.clientX < box.left + box.width / 2 ? -16 : 16;
+        animate(event.currentTarget, { rotate: [{ to: push, duration: 200, ease: 'out(2)' }, { to: 0, duration: 1600, ease: spring({ bounce: 0.65 }) }] });
+    };
+    // A tap or a key press cleans it too, for anyone who does not wipe.
+    return (
+        <button type="button" className="hung" aria-label={`Clean the ${item.name.toLowerCase()}`} aria-disabled={clean} onClick={onClean} onPointerEnter={swing}>
+            <span>
+                <svg viewBox={`0 ${TOP} ${WIDTH} ${HEIGHT}`} stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
+                    <path d="M46 -8Q46 -13 50 -13T54 -8Q54 -4 50 -2V25" fill="none" />
+                    {item.paths.map((d, i) => <path key={d} d={d} fill={i ? 'none' : '#fff'} />)}
+                </svg>
+                <Stain key={round} item={item} clean={clean} onClean={onClean} />
+                {hint && <WipeHint />}
+                {clean && <Stars />}
+            </span>
+        </button>
+    );
 }
 
 export default function StainLab() {
     const [cleaned, setCleaned] = useState([]);
     const [round, setRound] = useState(0);
-    const clean = (id) => setCleaned((ids) => (ids.includes(id) ? ids : [...ids, id]));
-    const spotless = cleaned.length === STAINS.length;
+    const clean = (name) => setCleaned((names) => (names.includes(name) ? names : [...names, name]));
+    const spotless = cleaned.length === LAUNDRY.length;
+
+    const next = LAUNDRY.find(({ name }) => !cleaned.includes(name));
+
+    const line = useMotion(() => {
+        animate('.hung span', { rotate: [-2.2, 2.2], duration: 2300, delay: stagger(380), loop: true, alternate: true, ease: 'inOut(2)' });
+    });
 
     const reset = () => {
         setCleaned([]);
@@ -116,34 +180,30 @@ export default function StainLab() {
         <section aria-labelledby="stain-title">
             <div className="stain-cloth text-teal">
                 <Fabric tone="mint" service={spotless ? undefined : 'plain-white'} />
-                {STAINS.map((stain) => <Stain key={`${stain.id}${round}`} stain={stain} clean={cleaned.includes(stain.id)} onClean={clean} />)}
                 <div className="wrap pointer-events-none relative" aria-live="polite">
-                    <h2 id="stain-title" className="display-1">{spotless ? 'Spotless.' : 'Rub it out.'}</h2>
+                    <h2 id="stain-title" className="display-2">{spotless ? 'All clean!' : 'Wipe it clean.'}</h2>
                     <p className="mt-5 max-w-sm text-lg md:text-xl">
-                        {spotless ? 'If only they were all that easy. Bring us the stubborn ones.' : 'Four stains we see every week. Rub each one away to learn what to do before it reaches us.'}
+                        {spotless ? 'Do you have a stain at home? Bring it to us.' : 'Move your finger or mouse over the stains to clean the clothes.'}
                     </p>
-                    {spotless && (
-                        <div className="pointer-events-auto mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-                            <Go href="/book" className="btn btn-teal">Book a clean</Go>
-                            <button type="button" onClick={reset} className="link font-bold underline">Spill it all again</button>
-                        </div>
-                    )}
+                    {/* Always takes its space, so the clothes do not jump when it appears. */}
+                    <div className={`mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 ${spotless ? 'pointer-events-auto' : 'invisible'}`}>
+                        <a href="#contact" className="btn btn-teal">Contact us</a>
+                        <button type="button" onClick={reset} className="link font-bold underline">Play again</button>
+                    </div>
                 </div>
-                {spotless && <Spotless />}
-            </div>
-            <div className="bg-teal text-white">
-                <ul className="wrap grid gap-x-10 gap-y-8 pt-12 pb-10 sm:grid-cols-2 lg:grid-cols-4">
-                    {STAINS.map(({ id, name, tip }) => {
-                        const done = cleaned.includes(id);
-                        return (
-                            <li key={id} className="lg:min-h-44">
-                                <h3 className="display-3">{name}</h3>
-                                <div aria-live="polite" className="mt-3 text-lg">{done && <p className="max-w-xs">{tip}</p>}</div>
-                                {!done && <button type="button" onClick={() => clean(id)} className="link underline decoration-mint">Show me the tip</button>}
-                            </li>
-                        );
-                    })}
-                </ul>
+                <div ref={line} className="washlines">
+                    {[0, 2].map((first) => (
+                        <div key={first} className="washline">
+                            <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                                <path d="M0 0Q50 32 100 0" fill="none" stroke="#063E45" strokeWidth="4" vectorEffect="non-scaling-stroke" />
+                            </svg>
+                            {LAUNDRY.slice(first, first + 2).map((item) => (
+                                <Hung key={item.name} item={item} round={round} hint={item === next} clean={cleaned.includes(item.name)} onClean={() => clean(item.name)} />
+                            ))}
+                        </div>
+                    ))}
+                </div>
+                {spotless && !reducedMotion() && <Spotless />}
             </div>
         </section>
     );

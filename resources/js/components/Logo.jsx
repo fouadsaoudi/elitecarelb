@@ -7,11 +7,3 @@ export default function Logo({ className }) {
         </svg>
     );
 }
-
-export function Mark({ className }) {
-    return (
-        <svg viewBox="126 160 244 230" className={className} fill="currentColor" aria-hidden="true">
-            <path d={RING + WAVE + SPARK + SPARK_SMALL} />
-        </svg>
-    );
-}

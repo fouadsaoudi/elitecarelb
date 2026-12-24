@@ -1,13 +1,13 @@
 import { animate, createTimeline, onScroll } from 'animejs';
 import BagPicker from '../components/BagPicker';
+import CleanList from '../components/CleanList';
+import ContactForm from '../components/ContactForm';
 import Cycle from '../components/Cycle';
 import Fabric from '../components/Fabric';
-import Go from '../components/Go';
 import HangTag from '../components/HangTag';
-import { BrandStrip, Wave } from '../components/Joins';
+import { Wave } from '../components/Joins';
 import LoyaltyCard from '../components/LoyaltyCard';
 import PressedHeading from '../components/PressedHeading';
-import ServicePicker from '../components/ServicePicker';
 import StainLab from '../components/StainLab';
 import VanJourney from '../components/VanJourney';
 import { useMotion } from '../lib/motion';
@@ -18,10 +18,7 @@ function Hero() {
             <Fabric press />
             <div className="wrap relative flex min-h-[100svh] flex-col justify-end pt-32 pb-10 md:pb-14">
                 <PressedHeading className="hero-title">Care in <span className="block">every detail.</span></PressedHeading>
-                <div className="mt-8 flex flex-col gap-8 md:mt-12 md:flex-row md:items-end md:justify-between">
-                    <p className="max-w-md text-lg md:text-xl">Laundry and garment care for the clothes you live in and the ones you save for best.</p>
-                    <Go href="/book" className="btn btn-mint self-start md:self-auto">Book a clean</Go>
-                </div>
+                <p className="mt-8 max-w-md text-lg md:mt-12 md:text-xl">Laundry and garment care for the clothes you live in and the ones you save for best.</p>
             </div>
         </section>
     );
@@ -39,8 +36,8 @@ function Handover() {
                 </div>
                 <div>
                     <h2 className="display-2">The care continues after cleaning.</h2>
-                    <p className="mt-6 max-w-md text-lg">Shirts come back banded, suits come back covered, and every order carries a tag that says whose it is and who checked it.</p>
-                    <HangTag className="mt-10" fields={[['Order no.', 'Yours, on every piece'], ['Item', 'White cotton shirt'], ['Checked by', 'The person who pressed it']]} />
+                    <p className="mt-6 max-w-md text-lg">Shirts come back banded, suits come back covered, and every order carries a tag with your name on it.</p>
+                    <HangTag className="mt-10" fields={[['Customer Name', 'Your name'], ['Phone Number', 'Your phone number'], ['Note', 'Coffee stain on the sleeve'], ['Date', 'The day you gave it to us']]} />
                 </div>
             </div>
         </section>
@@ -60,7 +57,6 @@ function Counter() {
                 <div>
                     <h2 className="display-2">Bring it to the counter</h2>
                     <p className="mt-5 max-w-md text-lg md:text-xl">Hand it over in person and tell us about the stain. We will note it on the tag.</p>
-                    <Go href="/book?method=dropoff" className="btn btn-mint mt-8">Book a drop-off</Go>
                 </div>
             </div>
         </section>
@@ -74,13 +70,7 @@ export default function Home({ services, brand }) {
             <Cycle />
             <StainLab />
             <Wave from="bg-teal" middle="text-mint" to="text-white" />
-            <section className="bg-white pt-16 pb-20 md:pt-20 md:pb-28">
-                <div className="wrap">
-                    <h2 className="display-2 max-w-4xl">Every fabric asks for something different.</h2>
-                </div>
-                <ServicePicker services={services} />
-            </section>
-            <BrandStrip />
+            <CleanList />
             <Wave from="bg-white" to="text-mint" />
             <BagPicker services={services} />
             <Wave from="bg-mint" to="text-white" />
@@ -89,14 +79,8 @@ export default function Home({ services, brand }) {
             <Counter />
             {brand.pickup && <Wave from="bg-teal" to="text-mint" />}
             {brand.pickup && <VanJourney />}
-            <LoyaltyCard reward={brand.loyalty_reward} />
-            <section className="relative overflow-hidden bg-mint text-teal">
-                <Fabric tone="mint" />
-                <div className="wrap relative py-32 md:py-52">
-                    <h2 className="display-1">A little care.<br />A fresh start.</h2>
-                    <Go href="/book" className="btn btn-teal mt-12">Book a clean</Go>
-                </div>
-            </section>
+            {brand.loyalty && <LoyaltyCard reward={brand.loyalty_reward} />}
+            <ContactForm brand={brand} />
         </>
     );
 }

@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\Booking;
 use App\Models\Customer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
@@ -23,69 +22,37 @@ class ApiTest extends TestCase
         $this->withHeader('Origin', config('app.url'));
     }
 
-    private function payload(array $overrides = []): array
-    {
-        return [...[
-            'name' => 'Test Customer',
-            'phone' => '+1 (555) 010-0000',
-            'services' => ['pressing', 'wash-fold'],
-            'method' => 'dropoff',
-            'date' => now()->addDay()->format('Y-m-d'),
-            'time_window' => 'morning',
-        ], ...$overrides];
-    }
-
-    #[TestWith(['/'])]
-    #[TestWith(['/services'])]
-    #[TestWith(['/book'])]
-    #[TestWith(['/contact'])]
-    public function test_pages_load_without_leaking_the_crm_token(string $url): void
+    public function test_home_page_loads_without_leaking_the_crm_token(): void
     {
         config(['elitecare.crm_token' => 'secret-token']);
 
-        $this->withoutVite()->get($url)->assertOk()->assertSee('Wash & fold', false)->assertDontSee('secret-token');
+        $this->withoutVite()->get('/')->assertOk()->assertSee('Wash & fold', false)->assertDontSee('secret-token');
     }
 
-    #[TestWith(['/'])]
-    #[TestWith(['/services'])]
-    #[TestWith(['/book'])]
-    #[TestWith(['/contact'])]
-    public function test_pages_load_when_routes_are_cached(string $url): void
+    public function test_home_page_loads_when_routes_are_cached(): void
     {
-        Route::getRoutes()->match(Request::create($url))->prepareForSerialization();
+        Route::getRoutes()->match(Request::create('/'))->prepareForSerialization();
 
-        $this->withoutVite()->get($url)->assertOk();
+        $this->withoutVite()->get('/')->assertOk();
     }
 
-    public function test_booking_is_stored_and_customers_are_matched_by_phone(): void
+    public function test_old_page_links_go_to_the_home_page(): void
     {
-        $this->postJson('/api/v1/bookings', $this->payload())
-            ->assertCreated()
-            ->assertJsonPath('data.services', ['Wash & fold', 'Pressing']);
-        $this->postJson('/api/v1/bookings', $this->payload(['name' => 'Someone Else', 'phone' => '+15550100000']))->assertCreated();
-
-        $this->assertSame(1, Customer::count());
-        $this->assertSame('Test Customer', Customer::first()->name);
-        $this->assertSame(['Test Customer', 'Someone Else'], Booking::pluck('contact_name')->all());
+        $this->get('/services')->assertRedirect('/');
+        $this->get('/contact')->assertRedirect('/#contact');
     }
 
-    public function test_booking_rejects_bad_input(): void
+    public function test_booking_is_gone_from_the_website(): void
     {
-        $this->postJson('/api/v1/bookings', $this->payload([
-            'phone' => 'abc', 'services' => ['nope'], 'method' => 'pickup', 'date' => '2020-01-01',
-        ]))->assertJsonValidationErrors(['phone', 'services.0', 'address', 'date']);
-
-        config(['elitecare.pickup' => false]);
-        $this->postJson('/api/v1/bookings', $this->payload(['method' => 'pickup', 'address' => 'x']))->assertJsonValidationErrors('method');
+        $this->get('/book')->assertRedirect('/#contact');
+        $this->postJson('/api/v1/bookings')->assertNotFound();
     }
 
-    #[TestWith(['bookings', 'https://evil.test'])]
-    #[TestWith(['bookings', ''])]
-    #[TestWith(['messages', 'https://evil.test'])]
-    #[TestWith(['messages', ''])]
-    public function test_other_websites_cannot_submit(string $path, string $origin): void
+    #[TestWith(['https://evil.test'])]
+    #[TestWith([''])]
+    public function test_other_websites_cannot_submit(string $origin): void
     {
-        $this->withHeader('Origin', $origin)->postJson("/api/v1/$path", $this->payload(['body' => 'Hello']))->assertForbidden();
+        $this->withHeader('Origin', $origin)->postJson('/api/v1/messages', ['name' => 'A', 'phone' => '5550100', 'body' => 'Hello'])->assertForbidden();
     }
 
     public function test_other_websites_cannot_read_the_api(): void
@@ -116,7 +83,8 @@ class ApiTest extends TestCase
 
     public function test_crm_needs_the_token_and_can_move_a_booking_along(): void
     {
-        $ref = $this->postJson('/api/v1/bookings', $this->payload())->json('data.reference');
+        $customer = Customer::create(['name' => 'Test Customer', 'phone' => '+15550100000']);
+        $ref = $customer->bookings()->create(['contact_name' => 'Test Customer', 'method' => 'dropoff', 'date' => now()->addDay(), 'time_window' => 'morning'])->reference;
 
         config(['elitecare.crm_token' => null]);
         $this->getJson('/api/v1/crm/bookings')->assertUnauthorized();

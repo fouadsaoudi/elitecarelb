@@ -4,10 +4,14 @@
 return [
     // Brand guide: delivery messages may only run if pickup and delivery are offered.
     'pickup' => (bool) env('ELITECARE_PICKUP', true),
-    'whatsapp' => env('ELITECARE_WHATSAPP'),
+    // Lebanese numbers as people dial them here. The site adds +961 to the call links.
+    'phones' => ['70 696 690', '01 349 396'],
+    'whatsapp' => env('ELITECARE_WHATSAPP') ?: '+961 70 696 690',
     'address' => env('ELITECARE_ADDRESS'),
     'instagram' => env('ELITECARE_INSTAGRAM'),
     'hours' => env('ELITECARE_HOURS'),
+    // Shows the loyalty card section on the home page.
+    'loyalty' => (bool) env('ELITECARE_LOYALTY', false),
     // Finishes the sentence "Fill all six and ..."
     'loyalty_reward' => env('ELITECARE_LOYALTY_REWARD'),
 

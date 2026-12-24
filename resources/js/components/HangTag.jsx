@@ -1,12 +1,18 @@
 import { animate, createDraggable, spring } from 'animejs';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useMotion } from '../lib/motion';
 import Logo from './Logo';
+import { Hand } from './StainLab';
 
 // The brand's garment hangtag, front and back. Drag it to swing it, press it to turn it over.
-export default function HangTag({ fields, flipped, className = '' }) {
+export default function HangTag({ fields, className = '' }) {
     const [turned, setTurned] = useState(false);
-    const back = flipped ?? turned;
+    const [used, setUsed] = useState(false);
+    const pressedAt = useRef(0);
+    const turn = () => {
+        setTurned(!turned);
+        setUsed(true);
+    };
 
     const root = useMotion(() => {
         const tag = root.current.querySelector('.tag-swing');
@@ -29,19 +35,24 @@ export default function HangTag({ fields, flipped, className = '' }) {
 
     return (
         <div ref={root} className={`tag ${className}`}>
-            <div className="tag-swing">
+            <div
+                className="tag-swing"
+                onPointerDown={(event) => (pressedAt.current = event.clientX)}
+                onClick={(event) => Math.abs(event.clientX - pressedAt.current) < 8 && turn()} // A longer move is a swing, not a tap.
+            >
                 <svg className="tag-cord" viewBox="0 0 60 120" aria-hidden="true">
                     <path d="M30 118C8 70 14 30 30 2M30 118C52 70 46 30 30 2" fill="none" stroke="currentColor" strokeWidth="3" />
                 </svg>
-                <div className={`tag-card ${back ? 'is-back' : ''}`}>
-                    <div className="tag-face bg-teal text-white" aria-hidden={back}>
+                <div className={`tag-card ${turned ? 'is-back' : ''} ${used ? '' : 'is-hinting'}`}>
+                    <div className="tag-face bg-teal text-white" aria-hidden={turned}>
                         <Logo className="w-4/5" />
+                        {!used && <span className="tag-hint" aria-hidden="true"><Hand /><b>Tap to turn</b></span>}
                         <p className="mt-auto text-center leading-snug">
                             <strong className="block text-lg">Freshly cared for.</strong>
                             Ready to wear.
                         </p>
                     </div>
-                    <div className="tag-face tag-back bg-white text-teal" aria-hidden={!back}>
+                    <div className="tag-face tag-back bg-white text-teal" aria-hidden={!turned}>
                         <strong className="self-start text-lg">Your garment</strong>
                         <dl className="mt-4 w-full">
                             {fields.map(([label, value]) => (
@@ -55,11 +66,12 @@ export default function HangTag({ fields, flipped, className = '' }) {
                     </div>
                 </div>
             </div>
-            {flipped === undefined && (
-                <button type="button" onClick={() => setTurned(!turned)} className="btn btn-small btn-teal mt-6" aria-pressed={turned}>
-                    Turn the tag over
-                </button>
-            )}
+            <button type="button" onClick={turn} className="btn btn-small btn-teal mt-6">
+                <svg viewBox="0 0 24 24" className="mr-2 inline-block w-5 align-[-0.25em]" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5" />
+                </svg>
+                {turned ? 'Turn it back' : 'Turn the tag over'}
+            </button>
         </div>
     );
 }
