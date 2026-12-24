@@ -101,7 +101,6 @@ export function ContactDetails({ brand }) {
                     {phone}
                 </a>
             ))}
-            {brand.whatsapp && <a className="link" href={whatsappUrl(brand.whatsapp)}>WhatsApp {brand.whatsapp}</a>}
             {brand.instagram && <a className="link" href={`https://instagram.com/${brand.instagram}`}>Instagram @{brand.instagram}</a>}
             {brand.address && <span>{brand.address}</span>}
             {brand.hours && <span>{brand.hours}</span>}
